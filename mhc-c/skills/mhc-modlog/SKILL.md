@@ -30,17 +30,21 @@ Two operational modes coexist:
 - **As-we-go (opt-in)** — incremental append mode for mid-session capture.
 
 Triggered ONLY by explicit user request. At skill invocation, before proceeding,
-ASK the user:
-
-> Modalità retrospettiva (cattura completa post-hoc) o as-we-go (append incrementale durante il lavoro)? Default: retrospettiva.
+ask the user — phrased in the user's working language — to choose between
+retrospective mode (full post-hoc capture, default) or as-we-go mode
+(incremental append while working). State the trade-off briefly so the choice
+is informed. If the user does not respond or picks no mode, proceed with
+retrospective.
 
 If user picks as-we-go:
 1. Check `folders.modlogs` for an existing modlog with `status: in-progress` AND
    matching `document:` field AND current SID in `session_id` list.
 2. If found → append new MOD-NNN entry (skip per-entry Esdra validation; batched at closure).
 3. If not found → create new modlog with `status: in-progress` + `mode: as-we-go`.
-4. Closure: when user says "chiudi modlog" or on /mhc-end, change `status: in-progress`
-   → `status: closed`, present full modlog for batched Esdra validation, save on approval.
+4. Closure: when the user signals end of session (e.g. by invoking /mhc-end, or by
+   explicitly asking to close the modlog in any phrasing), change
+   `status: in-progress` → `status: closed`, present full modlog for batched
+   Esdra validation, save on approval.
 
 Constraint: filesystem-only (Read existing → modify in-memory → Write full file with
 appended MOD-NNN). No MCP, no network. Idempotency: if last MOD-NNN.decision text
