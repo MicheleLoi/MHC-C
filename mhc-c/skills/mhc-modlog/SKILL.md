@@ -23,6 +23,29 @@ Read `<project_root>/adapt.md`, parse the YAML frontmatter, extract `content_sch
 
 Rationale: the form of a modlog entry varies by domain. A code modlog wants `files_touched` + commit refs; a paper modlog wants `section_affected` + reasoning chain; a contract modlog wants `clause_id` + risk_impact. The skill is universal; the schema lives in `adapt.md` for the domain.
 
+### Step 0.5 — Mode selection (retrospective vs as-we-go)
+
+Two operational modes coexist:
+- **Retrospective (default)** — atomic invocation: read config, assemble entries, validate, write. Use when work is complete.
+- **As-we-go (opt-in)** — incremental append mode for mid-session capture.
+
+Triggered ONLY by explicit user request. At skill invocation, before proceeding,
+ASK the user:
+
+> Modalità retrospettiva (cattura completa post-hoc) o as-we-go (append incrementale durante il lavoro)? Default: retrospettiva.
+
+If user picks as-we-go:
+1. Check `folders.modlogs` for an existing modlog with `status: in-progress` AND
+   matching `document:` field AND current SID in `session_id` list.
+2. If found → append new MOD-NNN entry (skip per-entry Esdra validation; batched at closure).
+3. If not found → create new modlog with `status: in-progress` + `mode: as-we-go`.
+4. Closure: when user says "chiudi modlog" or on /mhc-end, change `status: in-progress`
+   → `status: closed`, present full modlog for batched Esdra validation, save on approval.
+
+Constraint: filesystem-only (Read existing → modify in-memory → Write full file with
+appended MOD-NNN). No MCP, no network. Idempotency: if last MOD-NNN.decision text
+matches the new one, refuse silently (no duplicate).
+
 ### Step 1 — adapt.md routing check
 
 - **If `adapt.md` absent or no frontmatter:** proceed with defaults (write to `modlogs/` or `registro_modifiche/`).
@@ -61,6 +84,8 @@ session_id: <SID or list of SIDs if updating>
 inputs: <list>
 validated: <ISO timestamp>
 validation: <approved | approved_with_edits>
+status: <in-progress | closed>     # only when mode: as-we-go
+mode: <retrospective | as-we-go>    # default retrospective; absent = retrospective
 ---
 ```
 
@@ -118,6 +143,9 @@ Do **not** offer for: first-draft creation, pure reformatting with no intellectu
 
 - **Capture the decision, not the order.** Write the modlog when the capture is most useful — before, during, or after the edit. What matters is that the decision rationale is captured; the temporal order relative to the edit is a tool choice, not a rule. After-the-fact capture (post-hoc, while the rationale is still clear in mind) is fully legitimate.
 - **Decalogo intact.** Apollo (surface the assumption that drove this change), Minerva (state the cons of the chosen direction), Esdra (validate before saving).
+- **As-we-go append discipline**: in as-we-go mode, each MOD-NNN is appended
+  without per-entry validation; batched validation at closure is mandatory.
+  An as-we-go modlog left unclosed at session end is a debt.
 
 ---
 
