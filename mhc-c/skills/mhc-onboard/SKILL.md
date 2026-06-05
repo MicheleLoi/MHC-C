@@ -413,7 +413,159 @@ For the **governance value-prop** — cross-session memory, append-only audit ch
 If a project needs **governance triad** (STATE.md + decision_log + synthesis), it can scaffold those files manually and use MHC-C's capture skills to write into them. But MHC-C's `mhc-status` does **not** read or surface decision_log / synthesis content — that surfacing is the unlock of MHC-H.
 ```
 
-### Step A.7 — Safe-overwrite backup (optional)
+### Step A.7 — Collaborative methodology personalization (opt-in)
+
+After the static `methodology.md` is written, propose a brief structured conversation that personalizes it and activates the placement skill `mhc-place`. The personalization is **opt-in** — the user can defer and start capturing immediately.
+
+#### Announce (Rule 1 — Gabriele)
+
+Say (localized to the language picked at A.1):
+
+> "Setup base completato. Ho 3 brevi domande sul tuo lavoro reale (~10 min): personalizzo la metodologia e attivo la skill di placement nelle scelte che ti tornano. Vuoi farle adesso, o cominciamo a catturare e le facciamo dopo? (Quando vuoi, puoi dirmi *'personalizza la metodologia'*.)"
+
+EN equivalent: *"Base setup done. I have 3 short questions about your actual work (~10 min): I'll personalize the methodology and activate the placement skill based on your answers. Want to do it now, or shall we start capturing and do it later? (Anytime, you can say 'personalize the methodology'.)"*
+
+FR/DE equivalents at runtime.
+
+Wait for user response.
+
+#### Path "defer" (user skip)
+
+Triggers: any of `no`, `dopo`, `skip`, `later`, `non adesso`, `no thanks`, `non maintenant`, `nicht jetzt`, equivalents.
+
+Action:
+- Append a single line to `adapt.md` `migration_provenance.notes` (or create the field if absent): `"Step A.7 deferred at onboarding — user opted to start capturing first. mhc-place left disabled."`
+- Proceed directly to Step A.8 (the renumbered backup step).
+
+#### Path "accept" (user agrees)
+
+Triggers: any of `sì`, `si`, `yes`, `oui`, `ja`, `fai`, `vai`, `ok`, `go`, equivalents.
+
+Proceed through A.7.1 → A.7.5.
+
+##### A.7.1 — Domain framing
+
+Ask: *"In una frase, che tipo di lavoro vai a fare in questo progetto? (un caso legale, un paper accademico, un design tecnico, un memo strategico, una ricerca, altro)"*
+
+EN: *"In one sentence, what kind of work are you doing in this project? (a legal case, an academic paper, a technical design, a strategic memo, research, other)"*
+
+Record the user's domain string verbatim (will go into the methodology.md addendum).
+
+##### A.7.2 — Capture explanations with contextual examples
+
+Walk through the enabled capture skills (read `adapt.md` `skills:` block → only present skills marked `enabled`). For each, give a 1-line explanation AND ONE concrete example tailored to the user's domain. Examples for the 7 core skills (translate at runtime):
+
+- `/mhc-note` — quick capture of an idea, fact, or reference
+  - Domain example legale: una sentenza utile trovata scorrendo gli atti del caso
+  - Domain example ricerca: un paper rilevante incrociato in lettura
+  - Domain example tecnico: un'osservazione su un bug visto in produzione
+- `/mhc-trace` — crystallize thinking after exploratory conversation
+  - Domain example legale: l'idea di una linea difensiva emersa parlando con il modello
+  - Domain example ricerca: l'argomento centrale di un paper dopo brainstorming
+  - Domain example tecnico: l'architettura di una feature emersa dopo design dialogue
+- `/mhc-modlog` — revision decision log
+  - Domain example legale: motivazioni di edit a un atto procedurale
+  - Domain example ricerca: motivazioni di rewrite di una sezione
+  - Domain example tecnico: motivazioni di refactor di un modulo
+- `/mhc-pdl` — what to generate (before the prompt)
+  - Domain example legale: brief che descrive cosa l'atto deve contenere
+  - Domain example ricerca: brief che descrive cosa la sezione X deve contenere
+  - Domain example tecnico: spec che descrive cosa il modulo X deve fare
+- `/mhc-output` — primary deliverable with metadata + references upstream
+  - Domain example legale: l'atto consegnato al cliente
+  - Domain example ricerca: il paper consegnato al journal
+  - Domain example tecnico: il modulo deployato in produzione
+- `/mhc-status` — orient at session start
+- `/mhc-onboard` — questo, lo stai facendo ora
+
+Skip skills disabled in adapt.md for this project_nature (es. `mhc-output` per `governance_portfolio`).
+
+Adapt the examples to the user's actual domain string from A.7.1. If the domain is unfamiliar/idiosyncratic, give generic examples but make them concrete (not abstract).
+
+##### A.7.3 — Propose emergent-pattern skills
+
+Based on the domain declared in A.7.1, propose 1-2 emergent-pattern skill candidates the user might want LATER when their captures accumulate enough material. Be explicit that these skills are NOT scaffolded now — they are emergent (write them when modlogs show recurring motifs, not cold).
+
+Examples per domain:
+
+- **legale**: *"Quando i tuoi modlog di un caso reale mostreranno motivi ricorrenti, potrei scriverti una skill `/mhc-case-summary` che li distilli in linee guida riusabili per casi futuri simili. Te la ricordo via tip in Step A.8 — chiedimi tu quando il momento è maturo."*
+
+- **ricerca / accademico / paper**: *"Quando i tuoi modlog di revisione di paper mostreranno pattern ricorrenti, potrei scriverti una skill `/mhc-pattern-summary` che li distilli in section guidance per i prossimi paper. Idem — skill emergente, te la scrivo quando dirai."*
+
+- **engineering / tecnico / code**: *"Quando i tuoi modlog di refactor mostreranno pattern ricorrenti, potrei scriverti una skill `/mhc-refactor-pattern` che li distilli in design principle riusabili. Skill emergente — su tua richiesta."*
+
+- **altro / non specificato / hybrid**: *"Quando i tuoi modlog mostreranno motivi ricorrenti, posso scriverti una skill capture su misura del tuo dominio. Te la ricordo via tip in Step A.8."*
+
+This is a conversation, not a script. If the user has a different idea or wants to riff on the proposal, follow their lead. Record what was proposed (will go into the methodology.md addendum).
+
+##### A.7.4 — Placement choices (mhc-place activation + threshold)
+
+Explain `mhc-place` in 2-3 sentences:
+
+> *"C'è una skill `mhc-place` (di default disattivata) che applica il loop 'salva dove lo cercherai'. Al momento di salvare un artefatto senza tipo canonico (es. una nota di workflow operativo, un riferimento a credenziali, un'osservazione che esula da note/trace/modlog), simula 'dove cercherei IO questo nelle prossime sessioni?', propone il percorso più visibile che lo conterrebbe, e logga la previsione in `placement_log.md`. Quando ti accorgi di aver cercato con grep o export per ritrovare qualcosa di importante, è un fallimento di recupero — la skill lo segnala come segnale di rumore della routing rule."*
+
+Ask: *"Vuoi attivarla? (sì/no/dopo)"*
+
+- **no/dopo** → record "deferred" in addendum, skip A.7.5 activation portion.
+- **sì** → proceed to threshold parametrization:
+
+  *"Una scelta sul comportamento della skill: quando il tier previsto è Tier 2, vuoi che ti proponga **sempre** anche un pointer Tier 1 (riga in `STATE.md` o equivalente authority file)? — più cauto, non perdi nulla, qualche pointer in più. **Oppure solo quando l'artefatto Tier 2 ha urgenza Tier 1** — più Ockham, zero rumore, accetti che alcuni artefatti vivano solo in tier 2.*
+  
+  *Default raccomandato: 'sempre quando ≥2' per i primi 3 mesi (impari quando hai davvero bisogno del pointer); poi puoi cambiare in 'contestualmente' editando il config."*
+  
+  Record threshold = `always_when_geq_2` | `contextual_only`.
+
+##### A.7.5 — Write personalized addendum + activate
+
+Operations to perform (in this order):
+
+1. **Append addendum to `methodology.md`**, before the trailing `---` line. Format:
+
+   ```markdown
+   ---
+   
+   ## Personalizzazione — <today's ISO date> SID-<current SID>
+   
+   **Dominio dichiarato**: <user's domain string from A.7.1>
+   
+   **Pattern skill emergenti candidate** (da scrivere quando i modlog mostrano ricorrenze, non a freddo):
+   - `/mhc-<proposed-skill-name-1>` — <one-line description from A.7.3>
+   - `/mhc-<proposed-skill-name-2>` — <one-line description from A.7.3 if 2nd was proposed>
+   
+   **mhc-place attivata**: <sì | no (deferred)>
+   
+   **mhc-place — soglia pointer Tier 1**: <always_when_geq_2 | contextual_only | n/a (skill not activated)>
+   ```
+
+   Localize the section title + field names to the language picked at A.1 (`## Personalisierung`, `## Personnalisation`, `## Personalization`, etc.).
+
+2. **If `mhc-place` activated**: edit `adapt.md` `skills:` block to flip `mhc-place: disabled` → `mhc-place: enabled`. Append at the same indentation level the comment `# enabled via Step A.7 SID-<current SID>` after the value, optional.
+
+3. **If `mhc-place` activated**: add to `adapt.md` after the `content_schemas:` block:
+
+   ```yaml
+   mhc_place_config:
+     pointer_tier1_threshold: <always_when_geq_2 | contextual_only>
+   ```
+
+4. **If `mhc-place` activated**: create `placement_log.md` at the project root (or in `notes/methodology/` if that folder exists per project layout — match the convention used by the staging skill).
+
+   Initial content:
+   ```markdown
+   # Placement log
+   
+   Append-only log of mhc-place predictions. Each line: `placement: <artifact-path> tier:<N> pointer:<yes|no> rationale:<one-line>`
+   
+   ---
+   ```
+
+5. **Confirm to user**:
+   - mhc-place attivata: *"Methodology personalizzata + mhc-place attivata + placement_log.md creato. Puoi usare `/mhc-place` per qualunque artefatto senza tipo canonico."*
+   - mhc-place deferred: *"Methodology personalizzata. Per attivare la skill di placement quando vuoi, dimmi 'attiva mhc-place'."*
+
+Proceed to Step A.8 (backup).
+
+### Step A.8 — Safe-overwrite backup (optional)
 
 Ask: *"Should I keep a backup of every file before I change it? (uses local git — backups stay on your computer, no network)"*
 
@@ -429,13 +581,13 @@ On no: add `"git_repo": false` to config.
 
 Skip silently if `.git` already exists at the project root.
 
-### Step A.8 — Confirm
+### Step A.9 — Confirm
 
 Tell the user:
 - Folders created
 - SID assigned (`<SID>`)
 - `.mhc-config.json` + `adapt.md` + `CLAUDE.md` + `methodology.md` written
-- 7 MHC-C skills enabled by default — invoke any of them with `/mhc-<skill>`
+- 7 core MHC-C skills enabled by default — invoke any of them with `/mhc-<skill>`. mhc-place is opt-in (activated via Step A.7 conversation; ask anytime to activate it)
 - To customize artifact content: edit `content_schemas:` in `adapt.md`
 - To orient at next session: type `/mhc-status`, or just say "cosa facciamo oggi" / "where were we"
 
