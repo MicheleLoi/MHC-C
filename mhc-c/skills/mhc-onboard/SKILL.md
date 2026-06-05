@@ -311,7 +311,7 @@ The artifact model — how traces, PDLs, drafts, modlogs, and notes relate — l
 
 ## Available skills
 
-`/mhc-status`, `/mhc-trace`, `/mhc-note`, `/mhc-pdl`, `/mhc-output`, `/mhc-modlog`, `/mhc-onboard`
+`/mhc-status`, `/mhc-trace`, `/mhc-note`, `/mhc-pdl`, `/mhc-output`, `/mhc-modlog`, `/mhc-onboard`, `/mhc-place` *(opzionale — si attiva in onboarding, Step A.7)*
 
 ---
 *MHC-C — Core skills for Claude Code (filesystem-only, no MCP server)*
@@ -541,14 +541,16 @@ Operations to perform (in this order):
 
 2. **If `mhc-place` activated**: edit `adapt.md` `skills:` block to flip `mhc-place: disabled` → `mhc-place: enabled`. Append at the same indentation level the comment `# enabled via Step A.7 SID-<current SID>` after the value, optional.
 
-3. **If `mhc-place` activated**: add to `adapt.md` after the `content_schemas:` block:
+3. **If `mhc-place` activated**: edit the project's `CLAUDE.md` `## Available skills` line — remove the `*(opzionale — si attiva in onboarding, Step A.7)*` marker after `/mhc-place` (or its localized equivalent), so the loaded-context file reflects that the skill is now active in this project. If the marker text was localized at A.6 write-time, match and strip whatever optional-marker was actually written.
+
+4. **If `mhc-place` activated**: add to `adapt.md` after the `content_schemas:` block:
 
    ```yaml
    mhc_place_config:
      pointer_tier1_threshold: <always_when_geq_2 | contextual_only>
    ```
 
-4. **If `mhc-place` activated**: create `placement_log.md` at the project root (or in `notes/methodology/` if that folder exists per project layout — match the convention used by the staging skill).
+5. **If `mhc-place` activated**: create `placement_log.md` at the project root (or in `notes/methodology/` if that folder exists per project layout — match the convention used by the staging skill).
 
    Initial content:
    ```markdown
@@ -559,7 +561,7 @@ Operations to perform (in this order):
    ---
    ```
 
-5. **Confirm to user**:
+6. **Confirm to user**:
    - mhc-place attivata: *"Methodology personalizzata + mhc-place attivata + placement_log.md creato. Puoi usare `/mhc-place` per qualunque artefatto senza tipo canonico."*
    - mhc-place deferred: *"Methodology personalizzata. Per attivare la skill di placement quando vuoi, dimmi 'attiva mhc-place'."*
 
