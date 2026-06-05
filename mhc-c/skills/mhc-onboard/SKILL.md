@@ -488,13 +488,13 @@ Based on the domain declared in A.7.1, propose 1-2 emergent-pattern skill candid
 
 Examples per domain:
 
-- **legale**: *"Quando i tuoi modlog di un caso reale mostreranno motivi ricorrenti, potrei scriverti una skill `/mhc-case-summary` che li distilli in linee guida riusabili per casi futuri simili. Te la ricordo via tip in Step A.8 — chiedimi tu quando il momento è maturo."*
+- **legale**: *"Quando i tuoi modlog di un caso reale mostreranno motivi ricorrenti, potrei scriverti una skill `/mhc-case-summary` che li distilli in linee guida riusabili per casi futuri simili. Te la ricordo via tip in Step A.9 — chiedimi tu quando il momento è maturo."*
 
 - **ricerca / accademico / paper**: *"Quando i tuoi modlog di revisione di paper mostreranno pattern ricorrenti, potrei scriverti una skill `/mhc-pattern-summary` che li distilli in section guidance per i prossimi paper. Idem — skill emergente, te la scrivo quando dirai."*
 
 - **engineering / tecnico / code**: *"Quando i tuoi modlog di refactor mostreranno pattern ricorrenti, potrei scriverti una skill `/mhc-refactor-pattern` che li distilli in design principle riusabili. Skill emergente — su tua richiesta."*
 
-- **altro / non specificato / hybrid**: *"Quando i tuoi modlog mostreranno motivi ricorrenti, posso scriverti una skill capture su misura del tuo dominio. Te la ricordo via tip in Step A.8."*
+- **altro / non specificato / hybrid**: *"Quando i tuoi modlog mostreranno motivi ricorrenti, posso scriverti una skill capture su misura del tuo dominio. Te la ricordo via tip in Step A.9."*
 
 This is a conversation, not a script. If the user has a different idea or wants to riff on the proposal, follow their lead. Record what was proposed (will go into the methodology.md addendum).
 
