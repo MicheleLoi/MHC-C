@@ -379,6 +379,22 @@ If yes, the methodology is working. If no, something in the chain is missing or 
 
 The `SKILL.md` for each artifact type is the **authoritative specification** for that type. Before creating or editing a trace, PDL, note, draft, modlog, or prompt, read the relevant `SKILL.md` directly. Do not infer the format from existing files — they may be incorrect.
 
+## Emergent capture skills
+
+MHC-C ships a small core: it does not anticipate every artifact type a domain might need. As your work accumulates, you may notice recurring patterns the core skills don't capture — recurring revision motifs across modlogs, reusable guidance crystallizing from traces, structured input formats your prompts keep using.
+
+When that happens, you can ask the assistant: *"write me a [topic] skill"* — and the assistant will scaffold a domain-specific capture skill into this project's `.claude/skills/`. The scaffolded skill follows the same protocol as the core ones:
+
+- **Frontmatter**: `name`, `description`, `when_to_use`, `allowed-tools`
+- **Source**: which artifact type(s) the skill reads (e.g., modlogs, traces, PDLs)
+- **Output schema**: a `content_schemas`-compatible field list the skill assembles, declared in `adapt.md` under `content_schemas.<new_type>`
+- **Feeds into**: when applicable, an explicit `feeds_into` field declaring downstream artifacts the new capture informs (other PDLs, guidance documents, drafts) — not every domain will need this
+- **Validation flow**: Apollo + Esdra — surface the assembled artifact to the user, validate before saving
+
+The scaffolded skill is **yours, not MHC-C's** — it lives in your project's `.claude/skills/`, not in the MHC-C repo. The same logic applies to other emergent needs: if you find yourself manually shaping a repeated artifact, ask the assistant to formalize it into a skill.
+
+This pattern is the deliberate counterpart to MHC-C's minimalism: the Core stays small, the domain grows the skill set organically.
+
 ## Content schemas — universality + configurability
 
 Each capture skill (`mhc-note`, `mhc-trace`, `mhc-modlog`, `mhc-pdl`, `mhc-output`) reads `content_schemas.<type>.fields` from `adapt.md` frontmatter. If declared, the skill uses those fields. If absent, the skill falls back to its hardcoded default (preserving backward compatibility).
@@ -425,6 +441,8 @@ Tell the user:
 Then add this reminder:
 
 > **Tip — browse your artifacts:** [Obsidian](https://obsidian.md) is a free markdown viewer and knowledge base app. All MHC-C artifacts are plain markdown — open your project folder in Obsidian and every note, trace, and conversation becomes navigable and linkable. Download free at obsidian.md.
+
+> **Tip — emergent capture skills:** when your modlogs start to show recurring revision motifs you'd want to distill into reusable guidance, ask me at any time *"write me a pattern-summary skill"* and I'll scaffold one for your domain (lightweight, fits your existing artifact types). MHC-C ships small intentionally; domain-specific capture skills emerge from your work, not before it.
 
 ---
 
