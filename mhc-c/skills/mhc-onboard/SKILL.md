@@ -199,6 +199,7 @@ skills:
   mhc-modlog: enabled
   mhc-output: <enabled|disabled>    # disabled when primary output folder: absent
   mhc-onboard: enabled
+  mhc-place: disabled    # opt-in via Step A.7 collaborative personalization
 content_schemas:
   trace:
     fields: [insights, conceptual_map, formulations, open_questions, context_forward, warnings]
