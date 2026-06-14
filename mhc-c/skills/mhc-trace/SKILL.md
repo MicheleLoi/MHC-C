@@ -103,7 +103,7 @@ Present the assembled markdown to the user. Ask: **Approve / Edit / Cancel**. On
 
 ### Step 6 — Write
 
-On approval, write to `<folders.traces>/trace_<descriptive-slug>_<YYYYMMDD>.md`. Use `Write` tool.
+On approval, write to `<folders.traces>/<YYYYMMDD>_trace_<descriptive-slug>.md`. Use `Write` tool.
 
 ### Step 7 — Confirm
 

@@ -70,17 +70,17 @@ Ask for each (accept concise answers):
   - Writing: `article`, `chapter`, `pitch`, `essay`
   - Any other label that conveys meaning in the project's domain.
 - **Upstream references (optional):** relative paths to the artifacts this draft flows from. Examples:
-  - a PDL: `decision_log/prompt_development_logs/pdl_memo_<topic>_<date>.md`
-  - a trace: `traces/trace_<topic>_<date>.md`
+  - a PDL: `decision_log/prompt_development_logs/<date>_pdl_memo_<topic>.md`
+  - a trace: `traces/<date>_trace_<topic>.md`
   - a prompt: `prompts/prompt_<topic>.md`
-  - a note: `notes/note_<topic>_<date>.md`
+  - a note: `notes/<date>_note_<topic>.md`
   - If no upstream artifact exists, leave the field empty.
 
 If the conversation already shows a PDL or trace that clearly led to this draft, propose it as a default and confirm with the user.
 
 ### Step 4 — Generate the filename
 
-Slug format: `draft_<short-slug>_<YYYYMMDD>.md`. Example: `draft_memo_art13_<topic>_20260527.md`. Ask the user to confirm or edit.
+Slug format: `<YYYYMMDD>_draft_<short-slug>.md`. Example: `20260527_draft_memo_art13_<topic>.md`. Ask the user to confirm or edit.
 
 ### Step 5 — Assemble the file
 

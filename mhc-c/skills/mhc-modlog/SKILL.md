@@ -125,7 +125,7 @@ Present the assembled markdown to the user. Ask: **Approve / Edit / Cancel**. On
 
 ### Step 6 — Write
 
-On approval, write to `<folders.modlogs>/modlog_<descriptive-slug>_<YYYYMMDD>.md`. For multi-session modlogs, **keep the original creation date in the filename**, not the current date.
+On approval, write to `<folders.modlogs>/<YYYYMMDD>_modlog_<descriptive-slug>.md`. For multi-session modlogs, **keep the original creation date in the filename**, not the current date.
 
 ### Step 7 — Confirm
 

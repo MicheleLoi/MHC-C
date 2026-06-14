@@ -105,7 +105,7 @@ Present markdown. Ask: **Approve / Edit / Cancel**. Only save on explicit approv
 
 ### Step 6 — Write
 
-On approval, write to `<folders.pdl>/pdl_<descriptive-slug>_<YYYYMMDD>.md`.
+On approval, write to `<folders.pdl>/<YYYYMMDD>_pdl_<descriptive-slug>.md`.
 
 ### Step 7 — Confirm
 

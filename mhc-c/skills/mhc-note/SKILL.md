@@ -100,7 +100,7 @@ Present the assembled markdown to the user. Ask: **Approve / Edit / Cancel**.
 
 ### Step 6 — Write
 
-On approval, write to `<folders.notes>/note_<descriptive-slug>_<YYYYMMDD>.md`:
+On approval, write to `<folders.notes>/<YYYYMMDD>_note_<descriptive-slug>.md`:
 - Use `Bash mkdir -p` only if the folder does not exist (allowed-tools includes Bash for this).
 - Use `Write` tool to create the file.
 
