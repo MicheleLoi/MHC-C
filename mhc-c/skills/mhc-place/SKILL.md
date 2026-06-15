@@ -43,6 +43,50 @@ The tier model comes from the canonical traces (`notes/traces/trace_agente_auto_
 
 ## Steps
 
+### Step 0 — Method-lemma consent check (read-then-explain-or-apply)
+
+This skill carries one **method lemma**: **`save-where-youll-find-it`** — *before saving a durable artifact, ask "where would I go looking for this in a future session?" and put it in the most visible place that would naturally hold it, working from most-visible to least-visible.* It lives in canon at `mhc-c/method/lemmi/save-where-youll-find-it.md` (`consent_class: operational`, `chiedi_modo: chiedi-prima`). It is the very thing this skill performs — choosing a retrievable home is a small but real commitment to the user's filing — so it is in scope every time this skill runs.
+
+Resolve the lemma's consent state from a **filesystem ledger**, with the same read-then-branch shape every capture skill uses to resolve its config:
+
+1. **Locate the ledger.** Default path: `notes/methodology/method_consent_log.md` — the same folder where this skill already writes `placement_log.md`. Override: if `.mhc-config.json` declares the key `method_consent_log_path`, use that instead (parallel to `placement_log_path`). **Localize the folder** the way the rest of the project does — an Italian project uses `note/` rather than `notes/`; resolve `notes/methodology/` to the localized equivalent the project actually uses. The skill **creates the folder if absent** (it already may do so for the placement log). Do **not** assume the English path.
+2. **Read the ledger** with the `Read` tool. If the file does not exist, treat the lemma as **unseen** (the loop below creates the file on first append).
+3. **Derive the state of `save-where-youll-find-it`.** Each line is one append-only event; **the latest line for a given slug wins** (the same derived-view principle this skill's own tier model rests on: read the log, last entry per slug is the current state). Recognized states from the line's mode field:
+   - `applica-sempre` (apply-always) → **approved**.
+   - `no` (refused) → **declined**.
+   - `una-volta` (just-this-once) → **not a stable state**: pure audit, counts as *not yet decided* on the next check, so re-explain.
+   - no line for this slug → **unseen**.
+4. **Branch on the state.** (Runtime strings shown to the user are in Italian, per this skill's user-facing-runtime-strings policy; the skill instructions here are English for the developer.)
+
+   - **Unseen (or `una-volta` / no ledger):** run the four-step discovery loop **before** proposing a placement (this lemma is `chiedi-prima` — choosing a path commits the user's filing, so consent precedes the proposal):
+     1. **Load** the lemma file `mhc-c/method/lemmi/save-where-youll-find-it.md` (`Read`).
+     2. **Explain it in plain language** (Italian, user-facing), leading with what it does *for* the user, not the mechanism: e.g. *"Prima di proporti dove salvarlo, una cosa su come scelgo il posto: mi chiedo dove andresti a cercarlo fra qualche settimana e lo metto nel punto più visibile che lo conterrebbe naturalmente — non in una cartella a caso da cui poi dovresti scavare. Così quando ti serve lo ritrovi subito."*
+     3. **Ask** (Italian, user-facing), surfacing three distinct choices (Salomone — never an undifferentiated block): **Applica sempre / Solo stavolta / No, non chiedermelo più.**
+     4. **Register** the outcome by appending one line to the ledger (create the file with the header below if absent; the skill creates the folder first if missing), then continue to Step 1.
+   - **Approved (`applica-sempre`):** apply the lemma without re-explaining the principle — but because it is `chiedi-prima` and a placement steers where the user's knowledge lives, **name it as you propose** the location (Italian), leaving room to object: e.g. *"Come d'accordo, ho scelto il posto pensando a dove lo cercheresti a freddo — dimmi se preferisci un'altra collocazione."* This guards against a stale `applica-sempre` outlasting a change of mind. (The Approve/Edit/Cancel gate at Step 5–7 already gives the user the final say on the path.)
+   - **Declined (`no`):** do not run the explicit reflection prompt and do not re-ask. Still propose a sensible path per the user's own preference.
+
+**Ledger header** (write once, only if creating the file — append-only thereafter, never rewrite existing lines; note this is the same append-only discipline as `placement_log.md`, and `coherence-not-addenda` explicitly exempts logs that are historical-by-design):
+
+```yaml
+---
+artifact_type: method_consent_log
+purpose: "Append-only log of method-lemma consent. Written by capture skills + the discovery loop at first trigger. Current state = read the log, latest line per slug wins."
+schema_version: 1
+created: <ISO date>
+created_in_session: <SID>
+---
+# Method consent log — append-only. One line per event.
+```
+
+**Line format — `consent:`** (one phrase per field, pipe-separated):
+
+```
+consent: <YYYY-MM-DD> <SID> | <lemma-slug> | <applica-sempre | una-volta | no> | scope:lemma | mhc-place | "<user's words, verbatim if short>"
+```
+
+**Harness join (dormant — do not build here).** This consent record is filesystem-only and stands on its own — exactly like the `placement_log.md` baseline. The same dormant try-import already in Step 6 (`from mhc_harness_client import ...` → `except ImportError:` → silent filesystem-only) is the join: a future MHC-H integration may seal each appended consent line server-side, but until then there is no tamper-evidence — the standalone boundary, stated honestly. Never mention a server when the library is absent. **What MHC-H aims to provide when available** (a signed, append-only consent chain) is a trajectory, **not** a capability that exists today — never tell the user "MHC-H guarantees this." Do not write `mhc_harness_client` or any harness code here; the join is a sleeping hook only.
+
 ### Step 1 — Canonical-type detection (boundary gate)
 
 Before proceeding, determine whether the artifact is actually a non-canonical type.

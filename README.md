@@ -68,6 +68,14 @@ Su un nuovo progetto, dopo `/mhc-onboard`:
 └── conversations/            # exported session conversations
 ```
 
+The plugin itself is structured as:
+
+```
+mhc-c/
+├── skills/                   # the seven capture + bootstrap skills
+└── method/                   # method canon — Decalogue + lemmas + the discovery/consent loop
+```
+
 Tutto markdown. Niente database. Niente cloud. Niente che lasci la tua macchina.
 
 ## Il Decalogo

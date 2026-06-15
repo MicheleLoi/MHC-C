@@ -50,6 +50,50 @@ Constraint: filesystem-only (Read existing → modify in-memory → Write full f
 appended MOD-NNN). No MCP, no network. Idempotency: if last MOD-NNN.decision text
 matches the new one, refuse silently (no duplicate).
 
+### Step 0.7 — Method-lemma consent check (read-then-explain-or-apply)
+
+This skill carries one **method lemma**: **`coherence-not-addenda`** — *re-read and rewrite a finished document for coherence instead of patching it with an "Update:" note, a "Revision history" section, or an "Errata" block.* It lives in canon at `mhc-c/method/lemmi/coherence-not-addenda.md` (`consent_class: operational`, `chiedi_modo: chiedi-prima`). A modlog is, by definition, a record of revisions to an existing artifact, so this lemma is in scope every time this skill runs.
+
+Resolve the lemma's consent state from a **filesystem ledger**, exactly as Step 0 resolves the content schema — read the source of truth, derive state, branch on it:
+
+1. **Locate the ledger.** Default path: `notes/methodology/method_consent_log.md`. Override: if `.mhc-config.json` declares the key `method_consent_log_path`, use that instead. **Localize the folder** the same way the rest of the project does — an Italian project uses `note/` rather than `notes/`; resolve `notes/methodology/` to the localized equivalent the project actually uses (mirror the `folders.notes` convention). Do **not** assume the English path.
+2. **Read the ledger** with the `Read` tool. If the file does not exist, treat every lemma as **unseen** (the loop below will create the file on first append).
+3. **Derive the state of `coherence-not-addenda`.** Each line is one append-only event; **the latest line for a given slug wins** (same derived-view principle as a status file: read the log, last entry per slug is the current state). Recognized states from the line's mode field:
+   - `applica-sempre` (apply-always) → **approved**.
+   - `no` (refused) → **declined**.
+   - `una-volta` (just-this-once) → **not a stable state**: it is pure audit and counts as *not yet decided* on the next check, so re-explain.
+   - no line for this slug → **unseen**.
+4. **Branch on the state.**
+
+   - **Unseen (or `una-volta` / no ledger):** run the four-step discovery loop **before** doing the revision (this lemma is `chiedi-prima` — it changes a document the user already has, so consent precedes the action):
+     1. **Load** the lemma file `mhc-c/method/lemmi/coherence-not-addenda.md` (`Read`).
+     2. **Explain it in plain language**, in the user's working language, leading with what it does *for* them, not the mechanism: e.g. *"Before I fix this, one thing about how I'll do it — when a finished document needs a correction I re-read the whole thing and rewrite the parts that need it, so it reads as one coherent piece, instead of tacking an 'Update:' note onto the end. The change-history lives in version control, not inside the document. It keeps what you're left with clean and unambiguous."*
+     3. **Ask**, surfacing three distinct choices (Salomone — never an undifferentiated block): **Apply always / Just this once / No, don't ask again.**
+     4. **Register** the outcome by appending one line to the ledger (create the file with the header below if absent; `Bash mkdir -p` the folder first if it is missing), then proceed with the revision.
+   - **Approved (`applica-sempre`):** apply the lemma without re-explaining — but because this lemma is `chiedi-prima` and its effect is hard to undo (it rewrites the user's document), **name the rule as you apply it**, leaving a window to object: e.g. *"I'll re-read the whole document and rewrite the affected parts for coherence, the way we agreed — flag me if you'd rather I keep it minimal this time."* This guards against a stale `applica-sempre` outlasting a change of mind.
+   - **Declined (`no`):** do not apply the lemma and do not re-ask. Proceed with the revision the way the user prefers.
+
+**Ledger header** (write once, only if creating the file — append-only thereafter, never rewrite existing lines):
+
+```yaml
+---
+artifact_type: method_consent_log
+purpose: "Append-only log of method-lemma consent. Written by capture skills + the discovery loop at first trigger. Current state = read the log, latest line per slug wins."
+schema_version: 1
+created: <ISO date>
+created_in_session: <SID>
+---
+# Method consent log — append-only. One line per event.
+```
+
+**Line format — `consent:`** (one phrase per field, pipe-separated):
+
+```
+consent: <YYYY-MM-DD> <SID> | <lemma-slug> | <applica-sempre | una-volta | no> | scope:lemma | mhc-modlog | "<user's words, verbatim if short>"
+```
+
+**Harness join (dormant — do not build here).** This consent record is filesystem-only and stands on its own. A future MHC-H integration may seal each appended line server-side; until then there is no tamper-evidence — this is the standalone boundary, stated honestly, not a gap to patch in this skill. Reuse the same dormant try-import pattern already shipped in `mhc-place` Step 6 (`from mhc_harness_client import ...` → `except ImportError:` → silent filesystem-only): attempt it on append, skip silently if absent, never mention a server when the library is not installed. **What MHC-H aims to provide when available** (a signed, append-only consent chain) is a trajectory, **not** a capability that exists today — never tell the user "MHC-H guarantees this." Do not write `mhc_harness_client` or any harness code in this skill; the join is a sleeping hook only.
+
 ### Step 1 — adapt.md routing check
 
 - **If `adapt.md` absent or no frontmatter:** proceed with defaults (write to `modlogs/` or `registro_modifiche/`).

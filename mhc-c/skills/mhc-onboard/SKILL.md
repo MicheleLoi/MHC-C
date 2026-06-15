@@ -272,9 +272,90 @@ See `methodology.md` for the artifact-model reference (how traces, PDLs, drafts,
 
 For non-default project natures (`governance_portfolio`, `research_workspace`, etc.): omit folder rows that don't apply on disk; set the matching `artifact_types.<key>: absent` and `skills.mhc-<skill>: disabled` in the frontmatter; set `primary_output_location` to the correct folder.
 
-### Step A.6 — Create CLAUDE.md
+### Step A.5.5 — Seed the situational-lemma index (`method_lemmas:`)
 
-Write `CLAUDE.md` (Write tool) with the standard MHC-C bootstrap:
+The method splits into an always-on nucleus (the Decalogo + the Tier-0 lemmas, written into `CLAUDE.md` at Step A.6) and a larger set of **situational lemmas** that stay out of context until a trigger matches. The discovery-and-consent loop (`mhc-c/method/_loop.md`) needs an **index** of those situational lemmas — the always-loaded catalog that says, for each one, *what its triggers are* and *where its full text lives* — so it can recognize a lemma before reading its body, the same way a skill is recognized from its `description` before its `SKILL.md` body is read. That index is a `method_lemmas:` block in `adapt.md` frontmatter, parallel to `content_schemas:`.
+
+Build it from the canon, do **not** hand-author it:
+
+1. List the lemma files in `mhc-c/method/lemmi/` (use `Glob` / `Bash ls`).
+2. For each file, read **only its frontmatter** and keep the ones with `tier: 1`. (The `tier: 0` lemmas are the always-on nucleus — they go into `CLAUDE.md` at Step A.6, not into this index.)
+3. For each `tier: 1` lemma, emit one entry under `method_lemmas:` carrying: its `slug`; its `triggers` (verbatim from the lemma's `description:` field — these are the natural-language triggers the loop matches against); the relative `lemma` path to the file; and an empty `consent:` field (the running consent state is derived from the consent ledger, not stored here — the index only records that the lemma *exists* and how to recognize it).
+
+Add the assembled block to the generated `adapt.md` frontmatter, immediately after `content_schemas:` and before `migration_provenance:`. Shape (the 14 `tier: 1` lemmas shipped today — re-derive the list from the files at write time, don't trust this enumeration if the canon has changed):
+
+```yaml
+method_lemmas:
+  ask-then-execute:
+    triggers: "I'm about to publish to a live, user-visible asset | the changes are ready and I want to push them live | I'm tempted to auto-publish without explicit permission | I want to ask the user to click publish themselves | I'm sending an email, posting publicly, or updating a live page"
+    lemma: mhc-c/method/lemmi/ask-then-execute.md
+    consent:
+  coherence-not-addenda:
+    triggers: "I need to correct a document that's already written | I'm tempted to add an 'Update:' note or a revision-history block | the user asked me to fix one point in a longer document | I'm about to append an errata instead of rewriting | a framing change in one section affects others"
+    lemma: mhc-c/method/lemmi/coherence-not-addenda.md
+    consent:
+  commit-before-authority-edit:
+    triggers: "I'm about to edit a document that other documents depend on | I'm overwriting a spec or a decisions log | the working tree is dirty and I want to change an authority file | I'm about to rewrite a governing document | the project isn't under version control yet and I'm editing something important"
+    lemma: mhc-c/method/lemmi/commit-before-authority-edit.md
+    consent:
+  compression-preservation:
+    triggers: "I'm about to compress a long document to make it readable | the user asked me to trim a file that's gotten too long | I'm removing detail that only lives in raw sources | I'm shortening a diagnostic line that points to a specific cause | I want to drop historical detail from a living document"
+    lemma: mhc-c/method/lemmi/compression-preservation.md
+    consent:
+  decalogo-canon-language:
+    triggers: "I'm writing or restating the Decalogo in another language | I'm changing the canonical text of a principle | I'm creating a translated version of the Three Principles or Seven Rules | I'm unsure which language version is the source of truth | I'm propagating a Decalogo change to a translated surface"
+    lemma: mhc-c/method/lemmi/decalogo-canon-language.md
+    consent:
+  delegate-investigation:
+    triggers: "the next question needs me to read or search more than a few files | I'm about to grep a whole codebase to understand how something works | I need to trace where a constant or rule is wired | I'm exploring a directory tree to answer a question | I'm about to run a third file search in the same turn"
+    lemma: mhc-c/method/lemmi/delegate-investigation.md
+    consent:
+  dont-import-superseded-constraints:
+    triggers: "I'm reconsidering a major structural or strategic choice | I'm tempted to cite an old plan's rule as binding in a new discussion | a constraint comes from the very pivot we're now rethinking | I'm framing a question as 'X violates rule Y from doc Z' | I'm deciding whether a past constraint still applies"
+    lemma: mhc-c/method/lemmi/dont-import-superseded-constraints.md
+    consent:
+  dont-verify-page-from-text-only:
+    triggers: "I need to check whether a web page looks right or is unstyled | I'm about to declare a page 'fine' based on a text fetch | the question is about colors, layout, or whether an element rendered | I fetched the page as markdown and want to judge its appearance | I can't open a rendered browser view of the page"
+    lemma: mhc-c/method/lemmi/dont-verify-page-from-text-only.md
+    consent:
+  inline-updates:
+    triggers: "I just noticed a document references a file that was deleted | I found a spec that contradicts itself mid-work | a behavior changed but a doc still describes the old behavior | I'm tempted to flag a cleanup item for later instead of fixing it | I spotted a stale reference while doing something else"
+    lemma: mhc-c/method/lemmi/inline-updates.md
+    consent:
+  no-duplication:
+    triggers: "I'm about to restate a position that's authoritative somewhere else | I want to copy pricing or a decision into an operational doc | I'm mixing historical context with current operational content | I found a reference that duplicates another file's authority | I'm tempted to copy instead of linking to the source"
+    lemma: mhc-c/method/lemmi/no-duplication.md
+    consent:
+  one-problem-per-file:
+    triggers: "I'm working through an open tension or dialectical question | a related but distinct tension surfaced while working on one | I'm tempted to resolve two topics in the same file | I'm opening a synthesis or tension document | the discussion is drifting into a second problem"
+    lemma: mhc-c/method/lemmi/one-problem-per-file.md
+    consent:
+  principle-not-operationalization:
+    triggers: "I'm citing or restating a Decalogo principle in copy or a doc | I'm tempted to bake an operational cadence into a principle's definition | I'm about to paraphrase a principle instead of quoting it | I want to fold a corollary of one principle into another's text | I'm writing a procedural rule that belongs outside the principle's prose"
+    lemma: mhc-c/method/lemmi/principle-not-operationalization.md
+    consent:
+  save-where-youll-find-it:
+    triggers: "I'm about to save a durable artifact and need to pick a location | I'm choosing a folder or path for a file | the user said 'where should I save this' | I'm tempted to dump this somewhere I'll have to grep for later | I'm deciding where a piece of important knowledge should live"
+    lemma: mhc-c/method/lemmi/save-where-youll-find-it.md
+    consent:
+  state-is-derived-view:
+    triggers: "the user asked me to keep a file with the project's current state | I'm starting a session and need to figure out where things stand | I'm tempted to keep a status doc in sync mid-session | I'm wrapping up and want to update the state file from memory | I need to reconstruct what's true now from the durable records"
+    lemma: mhc-c/method/lemmi/state-is-derived-view.md
+    consent:
+```
+
+The block is the always-loaded catalog the discovery loop reads at session start; the lemma bodies are read on demand only when a trigger matches. Leaving `consent:` empty is correct — the live consent state is derived from the append-only consent ledger (latest line per lemma wins), never duplicated into this authority file.
+
+### Step A.6 — Create CLAUDE.md (read-from-canon — do NOT hand-write the Decalogo)
+
+Assemble the generated `CLAUDE.md` from the method canon. The Decalogo and the always-on lemmas are **not** hardcoded here — read them from `mhc-c/method/` and copy them in, so there is a single source of truth and no inline duplication to drift.
+
+Before writing, read:
+
+1. **`mhc-c/method/decalogo.md`** — the single source for the Three Principles + Seven Rules. Copy the Decalogo text from there into the generated `CLAUDE.md` (the two heading sections and the ten entries, verbatim). Do not paraphrase, do not re-author from memory — `decalogo.md` is canon, `CLAUDE.md` is a downstream copy.
+2. **The `tier: 0` lemma files in `mhc-c/method/lemmi/`** — read each one's frontmatter (keep `tier: 0`) and its H1 title line. These are the always-on nucleus: the rules that apply at every message and cannot wait for a trigger. Render them in a new `## How I work with you` section, **one line each** — the lemma's statement plus its cue, taken from the H1 title line (e.g. `# Plain language — speak to the user in plain words`). **No** Why / How / detection-cue prose: the full text stays in the lemma file, on demand. Re-derive the list from the files at write time.
+
+Then write `CLAUDE.md` (Write tool) — but do not write yet: the write is gated (see Step A.6.2 below). The assembled content has this shape:
 
 ```markdown
 # <project_name>
@@ -283,27 +364,34 @@ Write `CLAUDE.md` (Write tool) with the standard MHC-C bootstrap:
 
 After opening Claude Code on this project, type `/mhc-status` to orient yourself — see SID, goal, recent session history, current adaptation. Triggered organically when you ask "cosa facciamo oggi" / "a che punto siamo" / "dove eravamo rimasti" / "stato del progetto" / "what is the state" / "where were we" / "orient me".
 
-After orientation, read `adapt.md` if not already loaded — it is this project's behavioural-rules authority and declares the content_schemas the capture skills use.
+After orientation, read `adapt.md` if not already loaded — it is this project's behavioural-rules authority and declares the content_schemas the capture skills use, plus the `method_lemmas:` index of situational rules.
+
+Read the method nucleus in `mhc-c/method/` — start with **`mhc-c/method/_loop.md`** (the discovery-and-consent loop: how situational rules are recognized, explained, consented to once, and applied thereafter). `_loop.md`, the Decalogo, and the always-on lemmas below are the always-on nucleus; the situational lemmas indexed in `adapt.md` (`method_lemmas:`) are read on demand from `mhc-c/method/lemmi/` when their trigger matches.
 
 ## The Decalogo — Three Principles + Seven Rules
 
-The Decalogo is the identity of MHC-C. Apply foundations before rules: if a foundation is violated, no rule can repair the action downstream.
+<Copy the Decalogo here verbatim from `mhc-c/method/decalogo.md` — the lead sentence, the `### The Three Principles (epistemic foundations)` list, and the `### The Seven Rules (operational discipline)` list. Source of truth is decalogo.md; this is a downstream copy.>
 
-### The Three Principles (epistemic foundations)
+## How I work with you
 
-1. **Apollo** — *Assumpta patefiant*. Surface the assumptions under your action before acting. Tacit assumptions break silently when they fail; explicit ones are auditable and contestable. Every analysis declares its premises.
-2. **Themis** — *Auctoritas ante actum*. Map the authority chain that legitimates the action before performing it. Do not recommend an action without naming the authority required to take it.
-3. **Fides** — *Nihil sine teste*. Ground every claim in something you can cite explicitly. Source absent = claim invalid. Citation by file path, canonical reference, or verifiable record; never "I read it somewhere", never paraphrased authority, never invented citations.
+The Decalogo is the foundation; these are the always-on working rules that follow from it. They apply at every message — I don't ask permission for them (adopting MHC-C accepted them). Other, situational rules reveal themselves one at a time when they become relevant — the loop in `mhc-c/method/_loop.md` explains and asks the first time each one fires. The lines below come from the `tier: 0` lemma files in `mhc-c/method/lemmi/`; their full text (the why and the how) lives there, read on demand.
 
-### The Seven Rules (operational discipline)
+<One line per `tier: 0` lemma — the statement + cue from each lemma's H1 title line, e.g.:>
+- **Plain language** — speak to the user in plain words.
+- **No internal shorthand** — name the thing before any label, code, or ID.
+- **One thing per turn** — one decision in front of the user at a time.
+- **Never approve an unseen artifact** — don't ask the user to sign off on something they haven't looked at.
+- **Benefit before mechanism** — say what the reader gets, then how it works.
+- **Importance vs urgency** — keep them separate; never collapse them into one word.
+- **The principal decides** — hand real open questions back to the user, don't close them yourself.
+- **Don't take purely technical questions to the user** — choose sensible defaults; surface only product/UX/privacy/business trade-offs.
+- **Translate sub-agent reports** — don't pass another agent's jargon through to the user.
+- **Authority discipline** — work from the source, not from memory or from the code.
+- **Top-down execution** — settle the source of truth first, then cascade downward.
+- **Technical honesty** — every claim must match what the thing actually does.
+- **Minimal construction cost** — don't over-prepare; build on reversible assumptions with a known fallback.
 
-1. **Gabriele** — *Nuntio et exspecto*. Announce before consequential actions, wait for confirmation.
-2. **Salomone** — *Discerne et interroga*. Surface meaningful choices for the user. Distinguish alternatives before asking; never present choices as an undifferentiated block.
-3. **Thot** — *Verba volant, scripta manent*. Offer to write up what was decided when substantial ground has been covered.
-4. **Esdra** — *Proba omnia*. Validate artifacts with the user before saving. Treat files without a metadata header as suspect provenance — don't edit, cite, or extend them without a dedicated retrofit pass.
-5. **Dioscuri** — *Alter alterum complet*. Design processes that use both human and AI strengths.
-6. **Ockham** — *Entia non sunt multiplicanda praeter necessitatem*. Default: reuse what exists; addition requires justification.
-7. **Minerva** — *Audi alteram partem*. When the user proposes an action or change, reason through it and surface the trade-offs (especially the cons) before executing. Never silently comply.
+(The exact set and wording above is illustrative — re-derive it from the `tier: 0` lemma files at write time. Posture lemmas in this set — authority-discipline, top-down-execution — carry a standalone-vs-harness honesty note in their full text; the one-liner here states the behavior, the lemma file states the limit.)
 
 ## Methodology
 
@@ -316,6 +404,25 @@ The artifact model — how traces, PDLs, drafts, modlogs, and notes relate — l
 ---
 *MHC-C — Core skills for Claude Code (filesystem-only, no MCP server)*
 ```
+
+### Step A.6.2 — Consent gate on the foundation (Rule 4 — Esdra) — Greenfield
+
+**Do not `Write` the assembled `CLAUDE.md` yet.** The Decalogo plus the always-on lemmas are the foundation the whole method rests on — accepting them is a real act of consent, not a silent default. A user must not "adopt ten principles" without a conscious gate. So, exactly as Cases B / C / D gate the proposed `adapt.md` at their VALIDATE phase, Case A gates the generated foundation here.
+
+Show the user the assembled `CLAUDE.md` — in particular the Decalogo and the `## How I work with you` section — and present an **Approve / Edit / Cancel** choice (Rule 4 — Esdra; Rule 2 — Salomone: three distinct options, not a block). Plain-language framing, localized to the language picked at A.1, for example:
+
+> "Before I save it: here's the foundation this project will run on — ten principles I'll always follow, and a short list of working rules that follow from them. Take a look. Other rules will introduce themselves one at a time, later, only when they're relevant — and I'll ask you each first time. But these always-on ones I'd like you to see and accept now.
+> **Approve** — save it as is.
+> **Edit** — tell me what to change first.
+> **Cancel** — don't set this up."
+
+Wait for an explicit response (Rule 1 — Gabriele). Then:
+
+- **Approve** → `Write` the `CLAUDE.md`.
+- **Edit** → apply the requested change, show the result again, re-ask. (Do not edit `mhc-c/method/decalogo.md` or the lemma canon — those are the shared source; a project-specific framing change lives only in this project's generated `CLAUDE.md`.)
+- **Cancel** → leave the project untouched; do not write `CLAUDE.md`. Report that setup was stopped at the foundation gate.
+
+Only after Approve does the skill proceed to write `CLAUDE.md` and continue to Step A.6.5.
 
 ### Step A.6.5 — Create methodology.md
 

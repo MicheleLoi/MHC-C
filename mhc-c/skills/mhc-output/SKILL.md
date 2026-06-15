@@ -44,6 +44,52 @@ Read `<project_root>/adapt.md`, parse the YAML frontmatter, extract `content_sch
 
 Rationale: outputs vary wildly in form (memo, script, paper) but always have a *kind* (`type`), often a *provenance chain* (`references`), and sometimes domain-specific *metadata* (jurisdiction, audience, license, etc.). The default captures the universal triad; domains can extend via `adapt.md`.
 
+### Step 0.5 — Method-lemma consent check (read-then-explain-or-apply)
+
+This skill carries one **method lemma**: **`ask-then-execute`** — *when a primary output is destined for a live, user-visible surface (a public web page, an email to send, a public repository, anything other people will see), ask for explicit permission before going live, then do the publishing yourself — never auto-publish, never hand the publish click to the user.* It lives in canon at `mhc-c/method/lemmi/ask-then-execute.md` (`consent_class: operational`, `chiedi_modo: chiedi-prima`).
+
+**In scope only when the output will go live.** A draft saved into the project's primary-output folder is not itself a publish — it is the precursor. This lemma engages when the deliverable's destination is a live/public surface (the user says "publish it", "send it", "push it public", or the output is plainly headed there). If the output is staying as a local draft, this lemma does not fire — skip to Step 1.
+
+When it is in scope, resolve the lemma's consent state from a **filesystem ledger**, exactly as Step 0 resolves the content schema — read the source of truth, derive state, branch on it:
+
+1. **Locate the ledger.** Default path: `notes/methodology/method_consent_log.md`. Override: if `.mhc-config.json` declares the key `method_consent_log_path`, use that instead. **Localize the folder** the same way the rest of the project does — an Italian project uses `bozze/` and `note/` rather than `drafts/` and `notes/`; resolve `notes/methodology/` to the localized equivalent the project actually uses (mirror the `folders.notes` convention). Do **not** assume the English path.
+2. **Read the ledger** with the `Read` tool. If the file does not exist, treat the lemma as **unseen** (the loop below will create the file on first append).
+3. **Derive the state of `ask-then-execute`.** Each line is one append-only event; **the latest line for a given slug wins** (same derived-view principle as a status file: read the log, last entry per slug is the current state). Recognized states from the line's mode field:
+   - `applica-sempre` (apply-always) → **approved**.
+   - `no` (refused) → **declined**.
+   - `una-volta` (just-this-once) → **not a stable state**: pure audit, counts as *not yet decided* on the next check, so re-explain.
+   - no line for this slug → **unseen**.
+4. **Branch on the state.**
+
+   - **Unseen (or `una-volta` / no ledger):** run the four-step discovery loop **before** anything goes live (this lemma is `chiedi-prima` — consent precedes the publish):
+     1. **Load** the lemma file `mhc-c/method/lemmi/ask-then-execute.md` (`Read`).
+     2. **Explain it in plain language**, in the user's working language, leading with what it does *for* them: e.g. *"This is going on something other people will see, so before it goes live I'll show you what's ready and ask your go-ahead — I won't publish on my own. And once you say yes, I'll do the publishing myself rather than send you to press the button; then I'll check the live result. That way nothing reaches the public without your say-so, and you're not left doing the mechanical step."*
+     3. **Ask**, surfacing three distinct choices (Salomone — never an undifferentiated block): **Apply always / Just this once / No, don't ask again.**
+     4. **Register** the outcome by appending one line to the ledger (create the file with the header below if absent; `Bash mkdir -p` the folder first if it is missing), then proceed: save the draft, and follow the ask-then-publish flow when the user moves to go live.
+   - **Approved (`applica-sempre`):** apply the lemma without re-explaining the principle — but because it is `chiedi-prima` and going live is hard to undo, **name the step as you reach it**, leaving the window open: e.g. *"This is ready and headed live, as we set up — here's the preview; may I publish it?"* This guards against a stale `applica-sempre` outlasting a change of mind.
+   - **Declined (`no`):** do not impose the ask-then-publish gate and do not re-ask. Proceed the way the user prefers.
+
+**Ledger header** (write once, only if creating the file — append-only thereafter, never rewrite existing lines):
+
+```yaml
+---
+artifact_type: method_consent_log
+purpose: "Append-only log of method-lemma consent. Written by capture skills + the discovery loop at first trigger. Current state = read the log, latest line per slug wins."
+schema_version: 1
+created: <ISO date>
+created_in_session: <SID>
+---
+# Method consent log — append-only. One line per event.
+```
+
+**Line format — `consent:`** (one phrase per field, pipe-separated):
+
+```
+consent: <YYYY-MM-DD> <SID> | <lemma-slug> | <applica-sempre | una-volta | no> | scope:lemma | mhc-output | "<user's words, verbatim if short>"
+```
+
+**Harness join (dormant — do not build here).** This consent record is filesystem-only and stands on its own. A future MHC-H integration may seal each appended line server-side; until then there is no tamper-evidence — this is the standalone boundary, stated honestly, not a gap to patch in this skill. Reuse the same dormant try-import pattern already shipped in `mhc-place` Step 6 (`from mhc_harness_client import ...` → `except ImportError:` → silent filesystem-only): attempt it on append, skip silently if absent, never mention a server when the library is not installed. **What MHC-H aims to provide when available** (a signed, append-only consent chain) is a trajectory, **not** a capability that exists today — never tell the user "MHC-H guarantees this." Do not write `mhc_harness_client` or any harness code in this skill; the join is a sleeping hook only.
+
 ### Step 1 — adapt.md routing check (artifact skill contract, schema v1)
 
 Read `adapt.md` frontmatter:
