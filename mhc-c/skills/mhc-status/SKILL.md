@@ -84,7 +84,7 @@ After displaying Blocks 1-5, perform a **sync check** between `adapt.md` frontma
      ```markdown
      ## Available skills
 
-     `/mhc-start`, `/mhc-status`, `/mhc-trace`, `/mhc-note`, `/mhc-pdl`, `/mhc-output`, `/mhc-modlog`, `/mhc-end`, `/mhc-onboard`
+     `/mhc-status`, `/mhc-trace`, `/mhc-note`, `/mhc-pdl`, `/mhc-output`, `/mhc-modlog`, `/mhc-onboard`
 
      ---
      ```
@@ -136,7 +136,7 @@ This skill is **light orientation only**. It does NOT:
 
 - Read `decision_log.md` or any decision log content (that's domain-specific governance data; if a project has it, it's not surfaced by this skill — MHC-C standalone treats it as opaque project content).
 - Read `synthesis/` or any open-tension content (same rationale).
-- Surface contradictions, audit chain status, or cross-session reconciliation against external sources (that is the value-prop of MHC-H — the harness that adds cross-session memory + audit chain + drift detection unlocked by configured authority).
+- Surface contradictions, audit chain status, or cross-session reconciliation against external sources (that is the value-prop of MHC-H — the git-native harness that adds cross-session memory + audit chain + drift detection: the registry lives in the user's own workspace, a notary server witnesses its integrity by fingerprints alone).
 - Call any MCP server, make any network request, or invoke any external tool. Pure local filesystem read.
 - Modify any file **except** the `CLAUDE.md` skills section, and only on explicit user approval after surfacing the drift.
 

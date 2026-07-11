@@ -111,7 +111,7 @@ gespraeche/
 
 Use `Bash mkdir -p` for each. Verify they exist.
 
-**For `governance_portfolio` and `research_workspace`** (or `hybrid` opting in): MHC-C standalone does **not** create the governance triad (`STATE.md`, `decision_log.md`, `synthesis/`). That value-prop — cross-session memory + decision_log surfacing + open-tension tracking + audit chain — is the **MHC-H added value** (the harness with configured authority key). MHC-C Core can be used on a governance-nature project; the user is welcome to manually create `STATE.md` + `decision_log.md` + `synthesis/` and reference them, but the MHC-C skills will not automatically read, write, or surface those files (boundary: `mhc-status` does **not** read decision_log or synthesis even if they exist locally — see `MicheleLoi/MHC-H` for the full governance-aware experience).
+**For `governance_portfolio` and `research_workspace`** (or `hybrid` opting in): MHC-C standalone does **not** create the governance triad (`STATE.md`, `decision_log.md`, `synthesis/`). That value-prop — cross-session memory + decision_log surfacing + open-tension tracking + audit chain — is the **MHC-H added value** (the git-native harness: the registry lives in the user's own workspace, a notary server witnesses its integrity by fingerprints alone). MHC-C Core can be used on a governance-nature project; the user is welcome to manually create `STATE.md` + `decision_log.md` + `synthesis/` and reference them, but the MHC-C skills will not automatically read, write, or surface those files (boundary: `mhc-status` does **not** read decision_log or synthesis even if they exist locally — see `MicheleLoi/MHC-H` for the full governance-aware experience).
 
 ### Step A.4 — Generate SID and write config
 
@@ -515,7 +515,7 @@ To customize: edit the `content_schemas:` block in this project's `adapt.md`. To
 
 MHC-C is the **standalone Core**: capture skills (note, trace, modlog, pdl, output, onboard) + light orientation (status) + filesystem-only operation. No server, no network, no cross-session memory beyond what `.mhc-config.json` records locally, no audit chain, no decision_log surfacing, no open-tension tracking.
 
-For the **governance value-prop** — cross-session memory, append-only audit chain, surfacing of open contradictions, drift detection against immutable sources, encrypted custodial server — see `MicheleLoi/MHC-H` (in development). MHC-H integrates with MHC-C: same skills, same Decalogo, plus the harness that records every artifact to a configured-authority server.
+For the **governance value-prop** — cross-session memory, append-only audit chain, surfacing of open contradictions, drift detection against immutable sources, external tamper-evidence — see `MicheleLoi/MHC-H` (in development). MHC-H is git-native: the governance memory lives as a git registry in the user's OWN workspace (append-only decision journal, one file per session, STATE reconstructed at each opening, tension registry); only fingerprints reach a notary server that witnesses the registry's integrity — never the content. It ships the two loop skills `/mhc-start` and `/mhc-end`; the capture skills stay in MHC-C.
 
 If a project needs **governance triad** (STATE.md + decision_log + synthesis), it can scaffold those files manually and use MHC-C's capture skills to write into them. But MHC-C's `mhc-status` does **not** read or surface decision_log / synthesis content — that surfacing is the unlock of MHC-H.
 ```
