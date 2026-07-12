@@ -1,4 +1,5 @@
 ---
+name: mhc-place
 description: "Guida la collocazione di un artefatto che non ha un tipo canonico — tutto ciò che esula da note, trace, modlog, pdl, output. Attivabile esplicitamente con /mhc-place o organicamente con prompt tipo 'dove lo salvo', 'dove metto questa cosa', 'non so dove salvare questo', 'dammi un path', 'dove va questo file', 'aiutami a salvarlo nel posto giusto', 'questo non è una nota normale'."
 when_to_use: "Quando stai per salvare un artefatto e non riesci a classificarlo in nessuna delle categorie canoniche del tuo progetto: non è una nota rapida (mhc-note), non è una traccia epistemica di conversazione (mhc-trace), non è un log di revisione (mhc-modlog), non è un log di sviluppo prompt (mhc-pdl), non è un output primario (mhc-output). Casi tipici: conoscenza operativa (credenziali-pointer, workflow infra, procedure di accesso), configurazioni e policy di progetto, fatti cross-dominio senza sezione dedicata, schemi di riferimento, decisioni tecniche minori non degne di decision_log. NON usare per artefatti con tipo canonico — per quelli, usa la skill di cattura corrispondente."
 allowed-tools:
