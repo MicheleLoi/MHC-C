@@ -103,7 +103,19 @@ human ratification nor notarization. Preserve scientific harnesses and histories
 ## Method and consent
 
 Use `method/decalogo.md` and relevant lemmas as reasoning aids. For Giano, this
-section overrides `_loop.md` and all dormant harness joins. Resolve the local
+section overrides `_loop.md`, the Esdra rules on metadata retrofit and validation
+before saving in `method/decalogo.md`, and all dormant harness joins:
+
+- Historical and external sources may be read and cited without a metadata
+  retrofit. Report their provenance, missing metadata and relevant uncertainty;
+  never modify an original merely to make it citable. Missing metadata does not
+  make a source authoritative or unusable by itself.
+- Within the user's capture mandate, save drafts as `pending_review` before
+  editorial review. Do not mark them approved without the user's actual approval
+  of that content. Saving a draft grants neither Giano acceptance nor witnessing.
+
+These exceptions apply only to the Giano path; standalone C retains its own
+protocol. Resolve the local
 method-preference ledger from `adapt.md` `method_consent_log_path`, or from its
 notes folder plus `methodology/method_consent_log.md`. Apply the latest scoped
 preference, including revocations; `una-volta` is not continuing consent. Do not
