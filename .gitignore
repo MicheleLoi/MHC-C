@@ -1,5 +1,6 @@
 # Build artifacts — plugin zip lives in dist/ (convenzione: zip di un plugin in <repo>/dist/)
 dist/
+.test-temp/
 
 # Python
 __pycache__/

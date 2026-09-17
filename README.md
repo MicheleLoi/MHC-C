@@ -1,166 +1,63 @@
-# MHC-C — Core capture skills for Claude Code
+# MHC-C 0.2 — capture, method and optional Giano connection
 
-**Filesystem-only. No server. No network. Plain markdown out. AGPL-3.0.**
+Eight skills for Codex, Claude Code and a bundled Cowork entry: `mhc-status`,
+`mhc-onboard`, `mhc-note`, `mhc-trace`, `mhc-modlog`, `mhc-pdl`, `mhc-output`,
+`mhc-place`. Author: Michele Loi. AGPL-3.0-only.
 
-MHC-C ships seven Claude Code skills that turn ad-hoc AI work into an auditable trail you can hand to a colleague six months from now and have them reconstruct *why the deliverable looks the way it does*.
+MHC-C includes the Giano bridge. A user of this version does not need a second
+`giano-tracing` skill. The essential bridge remains a smaller distribution,
+generated from the same source.
 
-```
-/mhc-status     light orientation — where are we, what was the last session about
-/mhc-note       quick capture — an insight, a decision, a reference, anything small
-/mhc-trace      epistemic trace — crystallize an exploratory session into a structured artifact
-/mhc-modlog     modification log — track the intellectual decisions behind a revision
-/mhc-pdl        prompt development log — document what a prompt should generate, with alternatives
-/mhc-output     primary output — save a deliverable (memo, brief, script, paper) with provenance
-/mhc-onboard    project bootstrap — set up a project to use these skills (one-shot)
-```
+Projects explicitly select `tracing_backend: giano` in `adapt.md`; then the
+helper verifies Giano's marker, actual session and assistant/task binding.
+No matching connection means no Giano capture and no fallback to old lifecycle.
+Projects without that choice retain the standalone protocol, preserved under
+`mhc-c/references/standalone/`. A Giano marker conflicting with adaptation blocks
+dispatch until corrected. Existing history and custom schemas remain intact.
 
-## Cosa fa, in una frase
+Giano owns the register, lifecycle, Git tracking, transcript capture and notary.
+MHC-C produces work artifacts, source-based reconstruction, open tensions and
+proposals. Editorial review, acceptance in Giano and a remote receipt are distinct.
+The assistant never performs the human's ratification gesture to complete a test.
 
-Trasforma una sessione con un assistente AI in un archivio markdown navigabile, dove ogni artefatto cita le sue fonti a monte e il suo contesto di sessione. Nessun lock-in: plain markdown, layout filesystem standard, niente che esca dalla tua macchina.
+Read the complete [Giano protocol](mhc-c/references/giano.md) and
+[minimal bridge](mhc-c/references/bridge.md). The former includes source-first
+resumption, comparison with human recollection, unresolved contradictions and
+end-of-session capture checks. It does not promise H-equivalent ancestry checks,
+re-anchoring, a cross-machine board or automatic branch reconciliation.
 
-## Per chi è
+## Build and test
 
-- Avvocati che vogliono tracciare il ragionamento dietro un parere
-- Ricercatori che usano AI come parte del processo e devono poterlo rendere
-- Sviluppatori che scrivono codice insieme a Claude e devono poter ricostruire le decisioni
-- Chiunque produca lavoro intellettuale con AI e debba poter mostrare il sentiero che lo ha prodotto
-
-Non è obbligatorio adottare la cornice intera — puoi usare anche solo `/mhc-note` se è tutto ciò che ti serve.
-
-## Come si installa
-
-In **Claude Code Desktop**, apri **Settings → Plugins** e aggiungi questo marketplace:
-
-```text
-MicheleLoi/MHC-C
-```
-
-Poi installa il plugin `mhc-c` dalla lista.
-
-Documentazione canonica Anthropic in italiano: [Trova e installa plugin](https://code.claude.com/docs/it/discover-plugins) (passi visuali aggiornati con la UI corrente). Prima volta con Claude Code? Vedi [code.claude.com/docs/it/desktop](https://code.claude.com/docs/it/desktop).
-
-Una volta installato, dentro qualsiasi progetto su cui vuoi adottare MHC-C:
+Python 3.10+; PyYAML 6.0.3 pure Python is bundled with its MIT license. No pip,
+Claude-specific client, notary MCP or network access is required by the helpers.
 
 ```text
-/mhc-onboard
+python -m unittest discover -s tests -v
+python tools/build_packages.py
 ```
 
-`/mhc-onboard` ti chiede lingua, nome progetto, natura (design / governance / research / code-embedded / operational / hybrid), crea le cartelle base, scrive `.mhc-config.json` + `adapt.md` + `CLAUDE.md` + `methodology.md`, e l'ambiente è pronto. Il setup è one-shot; le sessioni successive sono silenziose.
+Six deterministic zip files and their SHA-256 manifest are created in `dist/`:
+Codex, Claude Code and Cowork, each with MHC-C or the essential bridge. Every zip
+contains `SETUP.md`. Package metadata exists for both Codex and Claude Code.
+Cowork receives a single root entry with the same resources inside its directory.
 
-> **Nota Claude Code CLI**: se usi il CLI da terminale (`claude` via npm) invece dell'app Desktop, l'installazione dei plugin segue un meccanismo diverso. Riferimento canonico Anthropic per la modalità CLI: documentazione plugin nella stessa sezione [code.claude.com/docs/it/discover-plugins](https://code.claude.com/docs/it/discover-plugins).
+In Giano the user chooses the assistant and method, prepares the package and
+follows its setup. Preparing the file never installs it or activates a project.
+Codex's personal plugin flow uses its plugin-creator and a new local task after
+installation. Claude Code can load the extracted plugin with
+`claude --plugin-dir "PATH/mhc-c"` and invoke `/mhc-c:mhc-status`.
+See [Claude's documented local loading](https://code.claude.com/docs/en/plugins)
+and [Codex plugin packaging](https://developers.openai.com/plugins/build/plugins).
 
-## Cosa genera
+## Verification boundary
 
-Su un nuovo progetto, dopo `/mhc-onboard`:
+Automated fixture tests check dispatch, session/task mismatch, mixed assistants,
+custom schema/routing, reserved paths, immutable history, proposal outcomes and
+reproducible packages. They do not establish model reasoning quality or live
+user activation. The behavioral scenario in `tests/behavior/` is a separate test.
+Real human acceptance/closure, installed runtime behavior, conversation capture
+on each assistant and remote notary receipt require distinct evidence.
 
-```
-<your-project>/
-├── .mhc-config.json          # project state — SID, session_history, folder mappings
-├── adapt.md                  # project adaptation — schema, content_schemas, behavioral rules
-├── CLAUDE.md                 # Claude's auto-loaded context — Decalogo + skills list
-├── methodology.md            # artifact-model reference — how the pieces relate
-├── session_topology.yaml     # session topology — goal + inputs + artifacts per SID
-├── notes/                    # /mhc-note writes here (or note/ for Italian projects)
-├── traces/                   # /mhc-trace writes here
-├── modlogs/                  # /mhc-modlog writes here
-├── pdl/                      # /mhc-pdl writes here
-├── drafts/                   # /mhc-output writes here (or bozze/ for Italian)
-└── conversations/            # exported session conversations
-```
-
-The plugin itself is structured as:
-
-```
-mhc-c/
-├── skills/                   # the seven capture + bootstrap skills
-└── method/                   # method canon — Decalogue + lemmas + the discovery/consent loop
-```
-
-Tutto markdown. Niente database. Niente cloud. Niente che lasci la tua macchina.
-
-## Il Decalogo
-
-MHC-C ha un'identità: il **Decalogo** — tre principi epistemici (foundations) + sette regole operative.
-
-**Three Principles:**
-1. **Apollo** — *Assumpta patefiant*. Surface your assumptions before acting.
-2. **Themis** — *Auctoritas ante actum*. Map the authority before recommending the action.
-3. **Fides** — *Nihil sine teste*. Ground every claim in something citable.
-
-**Seven Rules:**
-1. **Gabriele** — Announce before consequential actions, wait for confirmation.
-2. **Salomone** — Surface meaningful choices; distinguish alternatives before asking.
-3. **Thot** — Offer to write up what was decided when substantial ground has been covered.
-4. **Esdra** — Validate artifacts with the user before saving.
-5. **Dioscuri** — Design processes that use both human and AI strengths.
-6. **Ockham** — Default: reuse what exists; addition requires justification.
-7. **Minerva** — Surface the trade-offs (especially the cons) before executing.
-
-Il Decalogo non è una cornice decorativa — è la grammatica che ogni skill assume quando lavora con te. Apollo, Themis, Fides sono **fondazioni epistemiche**: violate quelle, nessuna regola operativa downstream ti salva. Le sette regole sono **disciplina operativa**: una volta che le fondazioni sono onorate, le regole governano come l'azione si svolge.
-
-I nomi (Apollo, Themis, Fides, Gabriele, Salomone, Thot, Esdra, Dioscuri, Ockham, Minerva) sono **identità del prodotto** — sono il volto di MHC-C e servono anche a Claude come ancore di memoria. Non sono un'intrusione da rimuovere.
-
-## Content schemas — universalità + configurabilità
-
-Le skill di cattura (`mhc-note`, `mhc-trace`, `mhc-modlog`, `mhc-pdl`, `mhc-output`) hanno un pattern comune:
-
-1. **Step 0**: leggono `content_schemas.<tipo>.fields` dal frontmatter di `adapt.md`.
-2. Se il blocco è dichiarato, usano quei campi.
-3. Se assente, usano il **fallback hardcoded** nello skill (preserva backward compatibility).
-
-Esempio: il `trace` default ha campi `[insights, conceptual_map, formulations, open_questions, context_forward, warnings]` — è il *modo dialettico* di pensare. Un dominio clinico vuole `[presenting_problem, history, examination, assessment, plan]`. Modifichi il blocco `content_schemas:` in `adapt.md` di quel progetto, e il trace della clinica nasce con i campi del medico. Lo skill è universale, lo schema è del dominio.
-
-```yaml
-# adapt.md frontmatter
-content_schemas:
-  trace:
-    fields: [presenting_problem, history, examination, assessment, plan]
-  note:
-    fields: [topic, content, references]
-  # etc.
-```
-
-## AGPL — implications
-
-MHC-C è rilasciato sotto **AGPL-3.0-only**. Significa:
-
-- **Puoi usarlo gratis**, per qualsiasi scopo, inclusi quelli commerciali.
-- **Puoi modificarlo** liberamente per i tuoi bisogni.
-- **Se distribuisci una versione modificata** (o offri un servizio basato su di esso accessibile via rete), devi rilasciare anche la tua versione modificata sotto AGPL e renderla disponibile agli utenti.
-- **L'uso interno in un'organizzazione** non è "distribuzione" e non innesca l'obbligo di rilascio.
-
-L'AGPL è la licenza scelta perché MHC-C è un **asset asset-based consulting**: libero per la profession, condivisibile, riusabile. Vuole essere usato, esteso, ramificato. Non vuole essere chiuso in un fork proprietario.
-
-Vedi `LICENSE` per il testo completo. Quando non sei sicuro: chiedi.
-
-## Ecosistema
-
-MHC-C è una delle componenti del bundle **MHC** (Methodology for Hybrid Coordination):
-
-- **MicheleLoi/MHC-C** (questo repo) — Core capture skills, AGPL, marketplace pubblico, gratuito.
-- **MicheleLoi/legal-tech-cowork** — Skill legal-specifiche (verifica fonti, catalogo, NDA, contract review, ecc.) complementari a MHC-C. Stesso framework, dominio legale italiano.
-- **MicheleLoi/MHC-H** (in sviluppo) — Harness: server custode cieco + audit chain + cross-session memory + decision_log surfacing + open-tension tracking. Sblocca il valore epistemologico rigoroso che MHC-C standalone non promette. AGPL + SaaS pagata.
-
-MHC-C funziona **standalone**: nessuna delle skill ha dipendenza obbligatoria su MHC-H. Quando MHC-H esce dal parking attuale e diventa attivo, le skill MHC-C aggiungeranno un hook opt-in `harness.register()` che registra ogni artefatto alla server custode cieco se configurata — ma il default standalone resta invariato.
-
-## Boundary — cosa MHC-C NON fa
-
-MHC-C è **light orientation + capture**. Non:
-
-- Mantiene memoria cross-sessione oltre quello che `.mhc-config.json` registra localmente.
-- Surfacizza decisioni passate da `decision_log.md` (anche se il progetto ne ha uno).
-- Surfacizza tensioni aperte da `synthesis/` (anche se esistono).
-- Verifica audit chain o integrità di catene hash.
-- Chiama server, MCP tools, API esterne. Tutto filesystem locale, niente network.
-
-Quei valori-prop richiedono **MHC-H** configurato (il harness con chiave di autorità). MHC-C è il punto d'ingresso gratuito; MHC-H è la profondità epistemologica sbloccata dalla chiave.
-
-## Stato
-
-**v0.1.0** — first release. 7 skill, AGPL, marketplace-installabile. Phase 1 di un piano roadmap che vede Phase 2 (integrazione opt-in con MHC-H quando disponibile) e Phase 3 (skill aggiuntive di dominio plug-and-play).
-
-Bug + feature requests: aprire issue su GitHub.
-
----
-
-*MHC-C — Core capture skills for Claude Code. Filesystem-only. AGPL-3.0. Maintained by Michele Loi.*
+The [0.1 README](docs/README-0.1-historical.md) is preserved as historical
+documentation, not current installation guidance. No project is migrated or
+global plugin cache replaced by building these packages.
