@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'mhc-c/scripts'))
 sys.path.insert(0, str(ROOT / 'tools'))
 import mhc_context as m
-import giano_bridge as b
+import giano_reader as b
 import build_packages as build
 
 THREAD = '11111111-2222-3333-4444-555555555555'
@@ -34,7 +34,12 @@ class GianoTests(unittest.TestCase):
     def ready(self, assistant='codex'):
         self.put('istruzioni.md', b.MARKER + 'version=1 -->')
         self.put(f'registro/sessioni/{SID}.jsonl', json.dumps({'evento':'apertura', 'sid':SID})+'\n')
-        b.propose(self.root, 'presenza', 'Ready: here', 'Connected', assistant, THREAD if assistant=='codex' else None)
+        self.presence(assistant, THREAD if assistant=='codex' else None)
+
+    def presence(self, assistant, thread=None):
+        header = f"---\ntipo: presenza\nproponente: assistente-{assistant}\ntitolo: Ready: here\nseduta: {SID}\n"
+        if thread: header += f"conversazione_codex: {thread}\n"
+        self.put(f'proposte/presenza-{assistant}.md', header+'---\n\nConnected\n')
 
     def ctx(self, skill='mhc-note', assistant='codex', thread=THREAD):
         return m.context(self.root, skill, assistant, thread)
@@ -71,9 +76,11 @@ class GianoTests(unittest.TestCase):
         request['filename'] = 'program.py'
         with self.assertRaises(ValueError): m.capture(self.root, request, thread=THREAD)
 
-    def test_marker_without_choice_blocks_legacy(self):
+    def test_marker_selects_giano_without_manual_adaptation(self):
         self.ready()
         self.put('adapt.md', '---\nproject_name: Legacy\n---\n')
+        self.assertTrue(self.ctx()['ready'])
+        self.put('adapt.md', '---\ntracing_backend: standalone\n---\n')
         with self.assertRaises(ValueError): self.ctx()
 
     def test_sid_bound_to_exact_assistant_and_task(self):
@@ -88,7 +95,7 @@ class GianoTests(unittest.TestCase):
 
     def test_mixed_assistants(self):
         self.ready()
-        b.propose(self.root, 'presenza', 'Claude', 'Connected', 'claude')
+        self.presence('claude')
         self.assertFalse(self.ctx()['ready'])
 
     def test_ambiguous_sessions(self):
@@ -158,15 +165,28 @@ class GianoTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)['mode'], 'giano')
 
-    def test_six_reproducible_packages_and_shared_bridge(self):
+    def test_one_reproducible_package_for_all_platforms(self):
         first = build.build(self.root/'one')
-        second = build.build(self.root/'two')
-        self.assertEqual(first, second)
-        self.assertEqual(len(first), 6)
-        expected = (ROOT/'mhc-c/scripts/giano_bridge.py').read_bytes().replace(b'\r\n', b'\n')
-        for key, files in build.distributions().items():
-            bridge = next(v for k,v in files.items() if k.endswith('/scripts/giano_bridge.py'))
-            self.assertEqual(expected, bridge, key)
+        self.assertEqual(first, build.build(self.root/'two'))
+        self.assertEqual(list(first), ['mhc-c.zip'])
+        import zipfile
+        with zipfile.ZipFile(self.root/'one/mhc-c.zip') as z:
+            names = z.namelist()
+            for name in ('SKILL.md','.codex-plugin/plugin.json','.claude-plugin/plugin.json','scripts/mhc_context.py'):
+                self.assertIn('mhc-c/'+name,names)
+            self.assertEqual(len([n for n in names if '/skills/' in n and n.endswith('/SKILL.md')]),8)
+            self.assertFalse(any('giano_bridge' in n or 'references/bridge.md' in n for n in names))
+
+    def test_cowork_connection(self):
+        self.ready('cowork')
+        self.assertTrue(self.ctx(assistant='cowork')['ready'])
+
+    def test_context_does_not_create_a_second_connection(self):
+        self.ready('cowork')
+        before = {p:p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        self.ctx(assistant='cowork')
+        after = {p:p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        self.assertEqual(before,after)
 
 
 if __name__ == '__main__':

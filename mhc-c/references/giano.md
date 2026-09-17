@@ -1,26 +1,34 @@
 # MHC-C with Giano — integrated protocol (0.2)
 
 Use this protocol only after the entry skill selects Giano. It replaces the
-standalone steps entirely. There is no second skill to install or invoke.
+standalone steps entirely. The Giano bridge is a separate skill supplied by Giano, not part of MHC-C.
 Resolve all paths below from the plugin root (two levels above the entry SKILL).
 
 ## Establish the connection
 
-Read [bridge.md](bridge.md). Run `scripts/mhc_context.py --root PROJECT
+Use the separately loaded bridge (`mhc-giano` in Cowork, `giano-tracing`
+in Codex/Claude Code) for presence, proposal submission and exact outcomes.
+If it is unavailable, report that and direct the user to Giano’s assistant card.
+Do not recreate its writer or guess its installation path. MHC-C can still
+inspect context read-only and prepare drafts in the conversation. Run `scripts/mhc_context.py --root PROJECT
 --assistant codex context --skill mhc-status` (use `claude` or `cowork` on those
 surfaces). Python 3.10+ is required; PyYAML is bundled. Do not install old MHC
 clients as a dependency or fallback. If Python is unavailable, explain the
 missing runtime; ordinary authorized work can continue without claiming an
 active MHC-C/Giano connection.
 
-`adapt.md` must explicitly say `tracing_backend: giano`. Its static `folders`,
+Giano’s product marker selects this path automatically when `adapt.md` has no
+explicit backend. `tracing_backend: giano` also selects it; a conflicting explicit
+backend blocks dispatch. Static `adapt.md` `folders`,
 `content_schemas` and skill routing remain authoritative. The helper checks the
 product marker, real session records and the presence bound to this session and
 assistant (including this exact task UUID in Codex). These are on-disk evidence,
 not proof that Giano is running or has notarized anything.
 
 If not initialized, the user opens this folder as a tracked case in Giano.
-If no presence is bound, use the handshake in bridge.md and read context again.
+If no presence is bound, ask the loaded bridge to establish presence, then read context again.
+Reuse an already bound connection. The bridge runs only the requested operation,
+not a second orientation or closing workflow.
 Do not loop indefinitely or invent a SID. Ambiguous sessions, mixed assistants,
 disabled routing and malformed metadata block this integration until resolved.
 Never fall through to old onboarding/harness when Giano was selected.
@@ -48,7 +56,8 @@ Human and assistant memories fail differently: compare both with the records.
    the old account. A newer timestamp is not authority to settle a contradiction.
 4. Invite the user's corrections and missing recollection. Do not substitute
    agreement in chat for putting an act on record. Submit the corrected account
-   as `dove-eravamo`; label anything not yet compared with the human.
+   through the loaded bridge as `dove-eravamo`; label anything not yet compared
+with the human. Keep a single account and proposal, not one per skill.
 
 Work summaries and tension inventories are ordinary artifacts in routed folders.
 They are derived views with sources and known gaps, never a second authoritative
@@ -97,7 +106,7 @@ including the native file path and hash in `inputs`. The helper is a capture aid
 not a filesystem sandbox over the assistant's other tools.
 
 After capture, report the actual file and editorial status. Propose material
-decisions to Giano only as new proposal files; artifact creation alone is neither
+decisions through the separately loaded bridge as new proposals; artifact creation alone is neither
 human ratification nor notarization. Preserve scientific harnesses and histories.
 
 ## Method and consent
@@ -141,7 +150,7 @@ disabled until the user's mandate includes enabling them.
 Before closing, inventory decisions, reasons, alternatives, open tensions and
 missing captures. Distinguish user-declared artifacts from files merely observed
 in Git. An unclosed previous session is not an approved conclusion. Draft an
-`esito-seduta` with sources and unresolved proposals. The user closes in Giano;
+`esito-seduta` with sources and unresolved proposals and pass it to the loaded bridge. The user closes in Giano;
 read back outcomes by exact filename. Report capture and remote receipt as
 separate observed results. No human gesture may be simulated to pass a test.
 

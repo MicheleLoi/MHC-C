@@ -15,7 +15,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).parent / "vendor"))
 import yaml
-import giano_bridge as bridge
+import giano_reader as bridge
 
 SKILLS = ("mhc-note", "mhc-trace", "mhc-modlog", "mhc-pdl", "mhc-output", "mhc-place", "mhc-status", "mhc-onboard")
 FOLDERS = {"note": "notes", "trace": "traces", "modlog": "modlogs", "pdl": "pdl", "output": "drafts", "place": "notes"}
@@ -79,8 +79,10 @@ def project_mode(root):
     backend = adapt.get("tracing_backend")
     if backend == "giano":
         return root, adapt, "giano"
+    if marker and backend is None:
+        return root, adapt, "giano"
     if marker:
-        raise ValueError("Giano instructions present but adapt.md does not select tracing_backend: giano; resolve this conflict before using MHC-C")
+        raise ValueError("Giano instructions conflict with the explicitly selected tracing_backend; resolve the conflict before using MHC-C")
     if backend not in (None, "standalone", "mhc-h"):
         raise ValueError("Unknown tracing_backend; no automatic fallback")
     return root, adapt, "standalone"

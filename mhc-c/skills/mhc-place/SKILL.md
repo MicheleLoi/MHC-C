@@ -13,8 +13,8 @@ the plugin root as two levels above this file; all resources remain inside it.
    context --skill mhc-place`. ASSISTANT is `codex`, `claude`, `cowork` or `chatgpt`
    according to the actual surface. Never impersonate a different assistant.
 2. If `mode: giano`, read `PLUGIN/references/giano.md` and follow its section for
-   this skill **instead of** the standalone protocol. It includes the bridge;
-   do not invoke an additional giano-tracing skill. A blocked context is never
+   this skill **instead of** the standalone protocol. It uses the separately loaded Giano bridge
+   (mhc-giano in Cowork, giano-tracing in Codex/Claude Code). A blocked context is never
    permission to run the legacy lifecycle. Presence/onboarding/status exceptions
    are defined there; capture requires `ready: true`.
 3. If `mode: standalone`, follow `PLUGIN/references/standalone/mhc-place.md`.

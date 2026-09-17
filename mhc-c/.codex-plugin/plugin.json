@@ -1,7 +1,7 @@
 {
   "name": "mhc-c",
   "version": "0.2.0",
-  "description": "MHC-C — otto skill di cattura e metodo, per Claude e Codex. Raccordo Giano integrato e condizionale; percorso autonomo conservato.",
+  "description": "MHC-C — metodo e cattura per Cowork, Codex e Claude Code. Usa il ponte Giano quando il progetto è tracciato; conserva il percorso autonomo.",
   "keywords": [
     "claude-code",
     "skills",
@@ -21,8 +21,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "MHC-C",
-    "longDescription": "Otto skill di metodo e cattura, con raccordo Giano integrato e attivazione esplicita per progetto. Conserva il percorso autonomo.",
-    "shortDescription": "Cattura, metodo e raccordo Giano integrato.",
+    "longDescription": "Un unico MHC-C per gli assistenti locali. Usa il ponte separato di Giano nei progetti tracciati, conservando schemi, fonti e storia.",
+    "shortDescription": "Metodo e cattura, compatibili con Giano.",
     "developerName": "Michele Loi",
     "category": "Productivity",
     "capabilities": [],
